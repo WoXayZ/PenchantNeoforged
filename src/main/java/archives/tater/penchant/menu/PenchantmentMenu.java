@@ -22,6 +22,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -350,7 +351,15 @@ public class PenchantmentMenu extends AbstractContainerMenu {
             Map<Enchantment, Integer> map = new java.util.HashMap<>(PenchantmentHelper.getEnchantments(stack));
             int enchantLevel = map.getOrDefault(enchantment, 1);
             map.remove(enchantment);
-            EnchantmentHelper.setEnchantments(map, stack);
+            // Vanilla setEnchantments only adds to an enchanted book's StoredEnchantments.
+            // An empty map clears "Enchantments" and leaves the book unchanged, so the
+            // same book can be copied onto another book and ground for XP forever.
+            if (stack.is(Items.ENCHANTED_BOOK)) {
+                stack.removeTagKey(EnchantedBookItem.TAG_STORED_ENCHANTMENTS);
+            }
+            if (!map.isEmpty() || !stack.is(Items.ENCHANTED_BOOK)) {
+                EnchantmentHelper.setEnchantments(map, stack);
+            }
 
             ItemStack ingredient = getIngredientStack();
             ItemStack out = PenchantmentHelper.enchant(ingredient.isEmpty() ? new ItemStack(Items.BOOK) : ingredient.copyWithCount(1), enchantment, enchantLevel);

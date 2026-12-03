@@ -5,8 +5,8 @@ Unofficial **Forge 1.20.1** port of [Penchant](https://modrinth.com/mod/penchant
 | | |
 |---|---|
 | **Mod ID** | `penchant` |
-| **Port version** | **1.9** |
-| **Mod version** | 1.20.1-1.9 |
+| **Port version** | **1.9-fix1** |
+| **Mod version** | 1.20.1-1.9-fix1 |
 | **Minecraft** | 1.20.1 |
 | **Forge** | 47.4.0 |
 | **Java** | 17 |
