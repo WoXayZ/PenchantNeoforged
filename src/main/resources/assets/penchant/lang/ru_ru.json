@@ -40,5 +40,5 @@
     "penchant.tooltip.random_enchantment":  "Случайное зачарование",
     "dataPack.penchant.randomized_librarians.description":  "Библиотекари продают разную книгу каждый раз",
     "modmenu.descriptionTranslation.penchant":  "Переработка зачарований, направленная на повышение уровня зачарований посредством их использования.",
-    "fml.menu.mods.info.description.penchant":  "Переработка зачарований, направленная на повышение уровня зачарований посредством их использования."
+    "neoforge.screen.mods.info.description.penchant":  "Переработка зачарований, направленная на повышение уровня зачарований посредством их использования."
 }
