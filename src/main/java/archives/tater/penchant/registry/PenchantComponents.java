@@ -60,15 +60,24 @@ public class PenchantComponents {
 
     @SubscribeEvent
     public static void modifyDefaultComponents(ModifyDefaultComponentsEvent event) {
+        // 26.1's patch callback only receives the component builder, so the item tag is chosen in the predicate.
         event.modifyMatching(
-                (item, componentTypes) -> componentTypes.has(DataComponents.MAX_DAMAGE),
-                (components, context, item) -> {
+                (item, components) -> components.has(DataComponents.MAX_DAMAGE)
+                        && item.builtInRegistryHolder().is(PenchantItemTags.DEFAULT_PROGRESS_COST_FACTOR_ONE),
+                components -> {
+                    if (!components.has(ENCHANTMENT_PROGRESS_COST_FACTOR)) {
+                        components.set(ENCHANTMENT_PROGRESS_COST_FACTOR, 1);
+                    }
+                }
+        );
+        event.modifyMatching(
+                (item, components) -> components.has(DataComponents.MAX_DAMAGE)
+                        && !item.builtInRegistryHolder().is(PenchantItemTags.DEFAULT_PROGRESS_COST_FACTOR_ONE),
+                components -> {
                     if (!components.has(ENCHANTMENT_PROGRESS_COST_FACTOR)) {
                         components.set(
                                 ENCHANTMENT_PROGRESS_COST_FACTOR,
-                                item.builtInRegistryHolder().is(PenchantItemTags.DEFAULT_PROGRESS_COST_FACTOR_ONE)
-                                        ? 1
-                                        : max(components.getOrDefault(DataComponents.MAX_DAMAGE, 0) / 100, 1)
+                                max(components.getOrDefault(DataComponents.MAX_DAMAGE, 0) / 100, 1)
                         );
                     }
                 }

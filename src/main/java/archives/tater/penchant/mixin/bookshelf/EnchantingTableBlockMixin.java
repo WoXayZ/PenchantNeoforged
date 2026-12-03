@@ -38,7 +38,7 @@ public class EnchantingTableBlockMixin {
         if (power <= 0f) return 0f;
         if (PenchantmentHelper.getBookCount(level, pos) <= 0f) return 0f;
         var block = level.getBlockState(pos).getBlock();
-        // 26.1.2 reports a fraction of a shelf per book on a lectern or chiseled bookshelf.
+        // 26.1 reports a fraction of a shelf per book on a lectern or chiseled bookshelf.
         // The vanilla table should count a non-empty one as a single shelf, matching 26.2+.
         if (block instanceof ChiseledBookShelfBlock || block instanceof LecternBlock) return 1f;
         return power;

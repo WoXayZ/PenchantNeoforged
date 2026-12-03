@@ -27,7 +27,7 @@ import java.util.function.Consumer;
 
 @Mixin(ItemStack.class)
 public abstract class ItemStackMixin {
-    // In 26.1.2 the ServerPlayer overload of hurtAndBreak only delegates to this LivingEntity overload, which is the
+    // In 26.1 the ServerPlayer overload of hurtAndBreak only delegates to this LivingEntity overload, which is the
     // central implementation every durability path (combat, mining, armor...) funnels through. Injecting here ensures
     // that hitting mobs actually grants enchantment progress. We keep the original player-only leveling behavior.
     @Inject(
