@@ -40,5 +40,5 @@
   "advancements.penchant.extract_enchantment.title": "Обратная разработка",
   "advancements.penchant.extract_enchantment.description": "Извлеките зачарования из найденного снаряжения",
   "modmenu.descriptionTranslation.penchant": "Переработка заклинаний, направленная на повышение уровня заклинаний посредством их использования.",
-  "fml.menu.mods.info.description.penchant": "Переработка заклинаний, направленная на повышение уровня заклинаний посредством их использования."
+  "neoforge.screen.mods.info.description.penchant": "Переработка заклинаний, направленная на повышение уровня заклинаний посредством их использования."
 }
