@@ -40,5 +40,5 @@
   "advancements.penchant.extract_enchantment.title": "Зворотне проєктування",
   "advancements.penchant.extract_enchantment.description": "Видобудьте зачарування зі знайденого спорядження",
   "modmenu.descriptionTranslation.penchant": "Переробка зачарувань, спрямована на підвищення Їхнього рівня шляхом використання.",
-  "fml.menu.mods.info.description.penchant": "Переробка зачарувань, спрямована на підвищення Їхнього рівня шляхом використання."
+  "neoforge.screen.mods.info.description.penchant": "Переробка зачарувань, спрямована на підвищення Їхнього рівня шляхом використання."
 }
