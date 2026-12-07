@@ -71,6 +71,10 @@ repositories {
         url = "https://api.modrinth.com/maven"
         content { includeGroup "maven.modrinth" }
     }
+    maven {
+        url = "https://cursemaven.com"
+        content { includeGroup "curse.maven" }
+    }
 }
 
 dependencies {
@@ -89,6 +93,19 @@ dependencies {
     runtimeOnly fg.deobf("vazkii.patchouli:Patchouli:${patchouli_version}")
 
     compileOnly(fg.deobf("maven.modrinth:modest-magic:${modest_magic_version}")) {
+        transitive = false
+    }
+    // Mixin targets only. The jars are not bundled; players install the mods themselves.
+    compileOnly(fg.deobf("maven.modrinth:create:${create_version}")) {
+        transitive = false
+    }
+    compileOnly(fg.deobf("curse.maven:create-enchantable-machinery-1061749:${create_enchantable_machinery_file}")) {
+        transitive = false
+    }
+    compileOnly(fg.deobf("maven.modrinth:mekanism:${mekanism_version}")) {
+        transitive = false
+    }
+    compileOnly(fg.deobf("maven.modrinth:mekanism-enchantable-machines:${mekanism_enchantable_machines_version}")) {
         transitive = false
     }
 }

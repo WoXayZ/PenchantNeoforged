@@ -20,6 +20,10 @@ public class PenchantMixinPlugin implements IMixinConfigPlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.contains("compat.modestmagic"))
             return PenchantCompat.isLoaded("modestmagic");
+        if (mixinClassName.contains(".compat.create."))
+            return PenchantCompat.isLoaded("createenchantablemachinery");
+        if (mixinClassName.contains(".compat.mekanismmachines."))
+            return PenchantCompat.isLoaded("mekanism_enchantable_machines");
         return true;
     }
 

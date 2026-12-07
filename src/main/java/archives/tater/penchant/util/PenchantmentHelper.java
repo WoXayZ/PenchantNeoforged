@@ -5,6 +5,7 @@ import archives.tater.penchant.PenchantmentDefinition;
 import archives.tater.penchant.api.EnchantmentCompatibleCallback;
 import archives.tater.penchant.api.TriState;
 import archives.tater.penchant.compat.MaxProtectionCompat;
+import archives.tater.penchant.compat.MekanismMachinesCompat;
 import archives.tater.penchant.registry.PenchantFlag;
 import archives.tater.penchant.registry.PenchantItemTags;
 
@@ -91,6 +92,7 @@ public final class PenchantmentHelper {
 
     public static boolean canEnchantItem(ItemStack stack, Enchantment enchantment) {
         if (isEnchantmentContainer(stack)) return enchantment.isAllowedOnBooks();
+        if (MekanismMachinesCompat.supports(stack, enchantment)) return true;
         return enchantment.canEnchant(stack.getItem().getDefaultInstance());
     }
 
@@ -105,7 +107,7 @@ public final class PenchantmentHelper {
     public static boolean canEnchant(ItemStack stack, Enchantment enchantment) {
         if (hasEnchantment(stack, enchantment)) return false;
         if (!canEnchantItem(stack, enchantment)) return false;
-        if (!isEnchantmentContainer(stack) && !enchantment.canEnchant(stack)) return false;
+        if (!isEnchantmentContainer(stack) && !enchantment.canEnchant(stack) && !MekanismMachinesCompat.supports(stack, enchantment)) return false;
         for (Enchantment other : getEnchantments(stack).keySet()) {
             if (!areCompatible(enchantment, other, stack)) return false;
         }
