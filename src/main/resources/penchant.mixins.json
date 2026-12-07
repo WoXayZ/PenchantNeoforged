@@ -5,6 +5,11 @@
   "mixins": [
     "anvil.AnvilMenuMixin",
     "bookshelf.EnchantingTableBlockMixin",
+    "compat.create.BlockPlacedMixin",
+    "compat.create.CrushingWheelControllerMixin",
+    "compat.create.KineticBlockEntityMixin",
+    "compat.mekanismenchantables.BlockPlacedMixin",
+    "compat.mekanismenchantables.MachineTickMixin",
     "compat.modestmagic.AltarBlockEntityMixin",
     "compat.modestmagic.TabletSmithingRecipeMixin",
     "disable.CreativeModeTabsMixin",

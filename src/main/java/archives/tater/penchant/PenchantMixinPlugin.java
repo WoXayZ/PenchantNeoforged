@@ -31,13 +31,19 @@ public class PenchantMixinPlugin implements IMixinConfigPlugin {
             // PenchantCompat references Holder and Enchiridion. Loading it here, while mixins are still
             // being applied, makes KubeJS touch registry holders before bootstrap.
             case "modestmagic" -> modestMagicInstalled();
+            case "create" -> modInstalled("createenchantablemachinery");
+            case "mekanismenchantables" -> modInstalled("mekanismenchantables");
             default -> true;
         };
     }
 
     private static boolean modestMagicInstalled() {
+        return modInstalled("modestmagic");
+    }
+
+    private static boolean modInstalled(String modId) {
         var loading = FMLLoader.getLoadingModList();
-        return loading != null && loading.getModFileById("modestmagic") != null;
+        return loading != null && loading.getModFileById(modId) != null;
     }
 
     @Override

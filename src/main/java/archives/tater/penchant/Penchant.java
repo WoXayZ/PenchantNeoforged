@@ -1,5 +1,7 @@
 package archives.tater.penchant;
 
+import archives.tater.penchant.compat.CreateMachineryProgress;
+import archives.tater.penchant.compat.UndamageableEnchantProgress;
 import archives.tater.penchant.component.EnchantmentProgress;
 import archives.tater.penchant.loot.LootModification;
 import archives.tater.penchant.registry.PenchantAdvancements;
@@ -68,6 +70,9 @@ public class Penchant {
         NeoForge.EVENT_BUS.addListener(this::onServerStarted);
         NeoForge.EVENT_BUS.addListener(this::onLivingDeath);
         NeoForge.EVENT_BUS.addListener(PenchantCommands::register);
+        NeoForge.EVENT_BUS.addListener(UndamageableEnchantProgress::onBlockBreak);
+        NeoForge.EVENT_BUS.addListener(UndamageableEnchantProgress::onLivingDamage);
+        NeoForge.EVENT_BUS.addListener(CreateMachineryProgress::onBlockDrops);
 
         LootModification.init();
     }

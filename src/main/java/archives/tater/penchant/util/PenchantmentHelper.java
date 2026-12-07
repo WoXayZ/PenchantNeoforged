@@ -5,6 +5,7 @@ import archives.tater.penchant.PenchantmentDefinition;
 import archives.tater.penchant.api.CanEnchantCallback;
 import archives.tater.penchant.api.EnchantmentCompatibleCallback;
 import archives.tater.penchant.compat.MaxProtectionCompat;
+import archives.tater.penchant.compat.MekaSuitModuleCompat;
 import archives.tater.penchant.mixin.leveling.EnchantmentDefinitionAccessor;
 import archives.tater.penchant.registry.PenchantFlag;
 import archives.tater.penchant.registry.PenchantItemTags;
@@ -114,8 +115,11 @@ public class PenchantmentHelper {
     public static boolean canEnchantItem(ItemStack stack, Holder<Enchantment> enchantment) {
         var result = CanEnchantCallback.ITEM.invoke(stack, enchantment);
         if (!result.isDefault()) return result.isTrue();
-        return isEnchantmentContainer(stack)
-                || stack.getItem().getDefaultInstance().supportsEnchantment(enchantment);
+        if (isEnchantmentContainer(stack) || MekaSuitModuleCompat.allows(stack, enchantment)) return true;
+        // Table hooks use isPrimaryItemFor. Anvil hooks use supportsEnchantment. Mods such as
+        // Mekanism Enchantable override one or the other, so either one is enough.
+        var pristine = stack.getItem().getDefaultInstance();
+        return pristine.supportsEnchantment(enchantment) || pristine.isPrimaryItemFor(enchantment);
     }
 
     public static ItemEnchantments getEnchantments(ItemStack stack) {
@@ -131,7 +135,10 @@ public class PenchantmentHelper {
         var result = CanEnchantCallback.STACK.invoke(stack, enchantment);
         if (!result.isDefault()) return result.isTrue();
         return canEnchantItem(stack, enchantment)
-                && (isEnchantmentContainer(stack) || stack.supportsEnchantment(enchantment))
+                && (isEnchantmentContainer(stack)
+                    || stack.supportsEnchantment(enchantment)
+                    || stack.isPrimaryItemFor(enchantment)
+                    || MekaSuitModuleCompat.allows(stack, enchantment))
                 && isCompatibleWithExisting(stack, enchantment, registries);
     }
 
