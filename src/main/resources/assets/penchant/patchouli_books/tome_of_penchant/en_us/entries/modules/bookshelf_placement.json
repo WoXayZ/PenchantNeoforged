@@ -6,7 +6,7 @@
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "With the $(l:penchant:modules/table_rework)reworked table$(/l), chiseled bookshelves and lecterns count towards bookshelf power based on how many books they hold.$(br2)$(#7A2FBF)3 books = 1 vanilla bookshelf.$()$(br2)Modded blocks that advertise enchanting power count as $(#7A2FBF)3 × that power$() in books."
+            "text": "With the $(l:penchant:modules/table_rework)reworked table$(/l), chiseled bookshelves count towards bookshelf power based on how many books they hold. A lectern counts as 3 books, or 4 while it holds one, because crafting it takes a bookshelf.$(br2)$(#7A2FBF)3 books = 1 vanilla bookshelf.$()$(br2)Modded blocks that advertise enchanting power count as $(#7A2FBF)3 × that power$() in books."
         },
         {
             "type": "patchouli:text",
