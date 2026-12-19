@@ -2,6 +2,7 @@ package archives.tater.penchant.mixin.effect;
 
 import archives.tater.penchant.enchantment.UnbreakableEffect;
 import archives.tater.penchant.registry.PenchantEnchantments;
+import archives.tater.penchant.util.PenchantmentHelper;
 
 import org.apache.commons.lang3.mutable.MutableFloat;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,7 +24,14 @@ public class EnchantmentMixin {
     private void penchant$scaleUnbreakingCurve(ServerLevel level, int enchantmentLevel, ItemStack stack, MutableFloat damage, CallbackInfo ci) {
         var self = (Enchantment) (Object) this;
         if (self.getEffects(PenchantEnchantments.UNBREAKABLE).isEmpty()) return;
-        UnbreakableEffect.applyDurabilityIgnore(self, enchantmentLevel, level.getRandom(), damage);
+        int max = PenchantmentHelper.getMaxLevel(self);
+        for (var entry : stack.getEnchantments().entrySet()) {
+            if (entry.getKey().value() == self) {
+                max = PenchantmentHelper.getMaxLevel(entry.getKey());
+                break;
+            }
+        }
+        UnbreakableEffect.applyDurabilityIgnore(max, enchantmentLevel, level.getRandom(), damage);
         ci.cancel();
     }
 }

@@ -1,5 +1,8 @@
 package archives.tater.penchant;
 
+import archives.tater.penchant.compat.EasyMagicCompat;
+import archives.tater.penchant.compat.SkippedDurabilityProgress;
+import archives.tater.penchant.compat.UndamageableEnchantProgress;
 import archives.tater.penchant.component.EnchantmentProgress;
 import archives.tater.penchant.loot.LootModification;
 import archives.tater.penchant.registry.PenchantAdvancements;
@@ -19,6 +22,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -68,6 +72,15 @@ public class Penchant {
         NeoForge.EVENT_BUS.addListener(this::onServerStarted);
         NeoForge.EVENT_BUS.addListener(this::onLivingDeath);
         NeoForge.EVENT_BUS.addListener(PenchantCommands::register);
+        NeoForge.EVENT_BUS.addListener(UndamageableEnchantProgress::onBlockBreak);
+        NeoForge.EVENT_BUS.addListener(UndamageableEnchantProgress::onLivingDamage);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, UndamageableEnchantProgress::onArrowLoose);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, UndamageableEnchantProgress::onProjectileJoin);
+        NeoForge.EVENT_BUS.addListener(SkippedDurabilityProgress::onBreak);
+        NeoForge.EVENT_BUS.addListener(SkippedDurabilityProgress::onAttack);
+        NeoForge.EVENT_BUS.addListener(SkippedDurabilityProgress::onTick);
+        NeoForge.EVENT_BUS.addListener(SkippedDurabilityProgress::onLogout);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, EasyMagicCompat::onRightClick);
 
         LootModification.init();
     }
