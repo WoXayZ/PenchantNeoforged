@@ -1,7 +1,8 @@
 package archives.tater.penchant.mixin.leveling;
 
+import archives.tater.penchant.compat.ProgressAction;
+import archives.tater.penchant.compat.SkippedDurabilityProgress;
 import archives.tater.penchant.component.EnchantmentProgress;
-import archives.tater.penchant.enchantment.UnbreakingRework;
 import archives.tater.penchant.registry.PenchantItemTags;
 import archives.tater.penchant.util.PenchantmentHelper;
 
@@ -27,18 +28,26 @@ import java.util.function.Consumer;
 
 @Mixin(ItemStack.class)
 public abstract class ItemStackMixin {
-    @Inject(method = "isDamageableItem", at = @At("HEAD"), cancellable = true)
-    private void penchant$unbreakingV(CallbackInfoReturnable<Boolean> cir) {
-        if (UnbreakingRework.isUnbreakable((ItemStack) (Object) this)) {
-            cir.setReturnValue(false);
-        }
-    }
-
     @Inject(method = "hurtAndBreak", at = @At("HEAD"))
     private <T extends LivingEntity> void penchant$updateProgress(int amount, T entity, Consumer<T> onBroken, CallbackInfo ci) {
         if (!entity.level().isClientSide && entity instanceof ServerPlayer player) {
+            SkippedDurabilityProgress.markProgressed((ItemStack) (Object) this);
+            markShotIfUsing(player);
             EnchantmentProgress.onDurabilityDamage((ItemStack) (Object) this, amount, player);
         }
+    }
+
+    /** Muskets spend durability while still drawn, before {@code releaseUsingItem}. */
+    private void markShotIfUsing(ServerPlayer player) {
+        var stack = (ItemStack) (Object) this;
+        if (!player.isUsingItem() || player.getUseItem() != stack) return;
+        if (stack.getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem
+                || stack.getUseAnimation().name().equals("BOW")
+                || stack.getUseAnimation().name().equals("CROSSBOW")
+                || stack.getUseAnimation().name().equals("SPEAR")
+                || stack.getItem().getClass().getName().contains("Gun")
+                || stack.getItem().getClass().getName().contains("Musket"))
+            ProgressAction.mark(player, ProgressAction.RANGED);
     }
 
     @ModifyVariable(method = "enchant(Lnet/minecraft/world/item/enchantment/Enchantment;I)V", at = @At("HEAD"), argsOnly = true, ordinal = 0)

@@ -6,7 +6,10 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "effect.DigDurabilityEnchantmentMixin",
+    "bookshelf.ChiseledBookShelfBlockEntityMixin",
+    "bookshelf.ChiseledBookShelfBlockMixin",
     "leveling.ItemStackMixin",
+    "leveling.LivingEntityReleaseMixin",
     "leveling.EnchantmentHelperMixin",
     "leveling.EnchantedBookItemMixin",
     "leveling.CreativeModeTabsMixin",

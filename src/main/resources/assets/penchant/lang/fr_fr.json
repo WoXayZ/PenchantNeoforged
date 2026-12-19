@@ -6,6 +6,8 @@
   "penchant.tooltip.progress": "%s/%s",
   "penchant.tooltip.progress.max": "MAX",
   "penchant.tooltip.progress.key": "[%s] Voir la progression",
+  "screen.penchant.search": "Rechercher",
+  "penchant.level_up": "%s est passé au niveau %s sur %s",
   "container.penchant.enchant.slot.enchant": "Ajoutez un équipement pour modifier ses enchantements",
   "container.penchant.enchant.slot.ingredient": "Ajoutez du Lapis-lazuli pour enchanter",
   "container.penchant.enchant.slot.ingredient.disenchant": "Ajoutez du Lapis-lazuli pour enchanter ou un livre pour retirer",

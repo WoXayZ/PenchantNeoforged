@@ -1,5 +1,6 @@
 package archives.tater.penchant.mixin.table;
 
+import archives.tater.penchant.compat.EasyMagicCompat;
 import archives.tater.penchant.menu.PenchantmentMenu;
 import archives.tater.penchant.registry.PenchantFlag;
 
@@ -13,8 +14,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EnchantmentTableBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -35,6 +38,9 @@ public class EnchantingTableBlockMixin {
             return;
         }
         if (player instanceof ServerPlayer serverPlayer) {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            boolean keepItems = EasyMagicCompat.isEasyMagicTable(blockEntity);
+            Container tableInventory = keepItems ? (Container) blockEntity : null;
             NetworkHooks.openScreen(serverPlayer, new MenuProvider() {
                 @Override
                 public Component getDisplayName() {
@@ -43,7 +49,7 @@ public class EnchantingTableBlockMixin {
 
                 @Override
                 public AbstractContainerMenu createMenu(int id, Inventory inventory, Player p) {
-                    return new PenchantmentMenu(id, inventory, ContainerLevelAccess.create(level, pos));
+                    return new PenchantmentMenu(id, inventory, ContainerLevelAccess.create(level, pos), tableInventory, !keepItems);
                 }
             }, buf -> PenchantmentMenu.writeOpenData(buf, level, pos, serverPlayer));
 

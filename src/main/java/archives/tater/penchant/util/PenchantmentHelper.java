@@ -75,10 +75,17 @@ public final class PenchantmentHelper {
      */
     public static int getMaxLevel(Enchantment enchantment) {
         int global = EnchantmentMaxLevelAccess.injectedGlobalCap();
-        if (global > 0) {
-            return global;
-        }
-        return EnchantmentMaxLevelAccess.get(enchantment);
+        int natural = global > 0 ? global : EnchantmentMaxLevelAccess.get(enchantment);
+        return PenchantGameplayConfig.cap(enchantment, natural);
+    }
+
+    /**
+     * Whether an enchanted book is allowed to carry this enchantment.
+     * Vanilla accepts every enchantment. A mod that refuses the book makes {@code isAllowedOnBooks} return false,
+     * which is how table-only enchantments are told apart from ones a player can shelve.
+     */
+    public static boolean canBeStoredOnBook(Enchantment enchantment) {
+        return enchantment.isAllowedOnBooks();
     }
 
     /**
@@ -171,7 +178,12 @@ public final class PenchantmentHelper {
     public static boolean isBookshelfPowerProvider(BlockState state) {
         return state.is(Blocks.BOOKSHELF)
                 || state.is(Blocks.CHISELED_BOOKSHELF)
-                || (state.getBlock() instanceof LecternBlock && state.hasProperty(LecternBlock.HAS_BOOK) && state.getValue(LecternBlock.HAS_BOOK));
+                || (state.getBlock() instanceof LecternBlock && state.hasProperty(LecternBlock.HAS_BOOK));
+    }
+
+    /** The lectern recipe consumes a bookshelf, so an empty lectern is worth those 3 books. */
+    public static int lecternBookCount(BlockState state) {
+        return state.getValue(LecternBlock.HAS_BOOK) ? 4 : 3;
     }
 
     public static List<BlockPos> bookshelfOffsets() {

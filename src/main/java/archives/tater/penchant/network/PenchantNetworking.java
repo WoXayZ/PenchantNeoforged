@@ -40,6 +40,12 @@ public final class PenchantNetworking {
                 UnlockedEnchantmentsPacket::decode,
                 UnlockedEnchantmentsPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(id++, EnchantmentLevelUpPacket.class,
+                EnchantmentLevelUpPacket::encode,
+                EnchantmentLevelUpPacket::decode,
+                EnchantmentLevelUpPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void sendToServer(Object packet) {
@@ -48,5 +54,9 @@ public final class PenchantNetworking {
 
     public static void sendUnlocked(ServerPlayer player, Set<Enchantment> unlocked) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new UnlockedEnchantmentsPacket(unlocked));
+    }
+
+    public static void sendLevelUp(ServerPlayer player, EnchantmentLevelUpPacket packet) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }
 }

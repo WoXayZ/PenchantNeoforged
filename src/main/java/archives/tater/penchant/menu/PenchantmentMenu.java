@@ -40,13 +40,8 @@ import java.util.Map;
 import java.util.Set;
 
 public class PenchantmentMenu extends AbstractContainerMenu {
-    private final Container enchantSlots = new SimpleContainer(2) {
-        @Override
-        public void setChanged() {
-            super.setChanged();
-            slotsChanged(this);
-        }
-    };
+    private final Container enchantSlots;
+    private final boolean dropOnClose;
 
     private final DataSlot bookCount = addDataSlot(DataSlot.standalone());
     private final DataSlot hasDisenchanter = addDataSlot(DataSlot.standalone());
@@ -62,7 +57,7 @@ public class PenchantmentMenu extends AbstractContainerMenu {
         Set<Enchantment> unlocked = readEnchantmentSet(buf);
         int books = buf.readVarInt();
         boolean disenchanter = buf.readBoolean();
-        PenchantmentMenu menu = new PenchantmentMenu(id, inv, ContainerLevelAccess.create(inv.player.level(), pos), false);
+        PenchantmentMenu menu = new PenchantmentMenu(id, inv, ContainerLevelAccess.create(inv.player.level(), pos), null, true, false);
         menu.applyClientOpenState(unlocked, books, disenchanter);
         return menu;
     }
@@ -95,25 +90,42 @@ public class PenchantmentMenu extends AbstractContainerMenu {
     }
 
     public PenchantmentMenu(int containerId, Inventory playerInventory) {
-        this(containerId, playerInventory, ContainerLevelAccess.NULL, true);
+        this(containerId, playerInventory, ContainerLevelAccess.NULL, null, true, true);
     }
 
     public PenchantmentMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access) {
-        this(containerId, playerInventory, access, true);
+        this(containerId, playerInventory, access, null, true, true);
     }
 
-    private PenchantmentMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access, boolean refresh) {
+    /**
+     * @param enchantSlots the table inventory, or null for the usual menu that drops its items on close
+     * @param dropOnClose false when the slots belong to the block, as Easy Magic's table does.
+     *                    Those items stay in the table after the screen closes.
+     */
+    public PenchantmentMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access, Container enchantSlots, boolean dropOnClose) {
+        this(containerId, playerInventory, access, enchantSlots, dropOnClose, true);
+    }
+
+    private PenchantmentMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access, Container enchantSlots, boolean dropOnClose, boolean refresh) {
         super(PenchantMenus.PENCHANTMENT_MENU.get(), containerId);
         this.player = playerInventory.player;
         this.access = access;
+        this.dropOnClose = dropOnClose;
+        this.enchantSlots = enchantSlots != null ? enchantSlots : new SimpleContainer(2) {
+            @Override
+            public void setChanged() {
+                super.setChanged();
+                slotsChanged(this);
+            }
+        };
 
-        addSlot(new Slot(enchantSlots, 0, 15, 58) {
+        addSlot(new Slot(this.enchantSlots, 0, 15, 63) {
             @Override
             public int getMaxStackSize() {
                 return 1;
             }
         });
-        addSlot(new Slot(enchantSlots, 1, 35, 58) {
+        addSlot(new Slot(this.enchantSlots, 1, 35, 63) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return isEnchantingIngredient(stack) || (canDisenchant() && isDisenchantingIngredient(stack));
@@ -127,11 +139,11 @@ public class PenchantmentMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 23 + col * 18, 90 + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 23 + col * 18, 95 + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 23 + col * 18, 148));
+            addSlot(new Slot(playerInventory, col, 23 + col * 18, 153));
         }
 
         // Do not send unlock packet here _ it races ahead of the open-container packet and is
@@ -277,6 +289,8 @@ public class PenchantmentMenu extends AbstractContainerMenu {
                 for (int i = 0; i < shelf.getContainerSize(); i++) {
                     if (!shelf.getItem(i).isEmpty()) count++;
                 }
+            } else if (state.getBlock() instanceof net.minecraft.world.level.block.LecternBlock && state.hasProperty(net.minecraft.world.level.block.LecternBlock.HAS_BOOK)) {
+                count += PenchantmentHelper.lecternBookCount(state);
             } else if (PenchantmentHelper.isBookshelfPowerProvider(state)) {
                 count += 1;
             } else {
@@ -307,7 +321,9 @@ public class PenchantmentMenu extends AbstractContainerMenu {
 
         BuiltInRegistries.ENCHANTMENT.forEach(enchantment -> {
             if (PenchantEnchantmentTags.isDisabled(enchantment)) return;
-            if (PenchantFlag.LOOT_REWORK.isEnabled()) {
+            if (PenchantEnchantmentTags.isAlwaysAvailable(enchantment) || !PenchantmentHelper.canBeStoredOnBook(enchantment)) {
+                unlocked.add(enchantment);
+            } else if (PenchantFlag.LOOT_REWORK.isEnabled()) {
                 if (PenchantEnchantmentTags.isCommon(enchantment)) unlocked.add(enchantment);
             } else if (!enchantment.isTreasureOnly() && !enchantment.isCurse() && enchantment.isDiscoverable()) {
                 unlocked.add(enchantment);
@@ -467,12 +483,14 @@ public class PenchantmentMenu extends AbstractContainerMenu {
         if (!player.level().isClientSide && (++unlockRefreshTicker % 20) == 0) {
             refreshTableState(true);
         }
+        if (!dropOnClose) return enchantSlots.stillValid(player);
         return stillValid(access, player, Blocks.ENCHANTING_TABLE);
     }
 
     @Override
     public void removed(Player player) {
         super.removed(player);
-        access.execute((level, pos) -> clearContainer(player, enchantSlots));
+        if (dropOnClose)
+            access.execute((level, pos) -> clearContainer(player, enchantSlots));
     }
 }

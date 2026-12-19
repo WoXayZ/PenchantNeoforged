@@ -12,6 +12,8 @@ public final class PenchantEnchantmentTags {
 
     public static final TagKey<Enchantment> DISABLED = TagKey.create(Registries.ENCHANTMENT, Penchant.id("disabled"));
     public static final TagKey<Enchantment> NO_LEVELING = TagKey.create(Registries.ENCHANTMENT, Penchant.id("no_leveling"));
+    /** Offered by the table even when no bookshelf holds a matching book. */
+    public static final TagKey<Enchantment> ALWAYS_AVAILABLE = TagKey.create(Registries.ENCHANTMENT, Penchant.id("always_available"));
     public static final TagKey<Enchantment> UNIQUE = TagKey.create(Registries.ENCHANTMENT, Penchant.id("unique"));
     public static final TagKey<Enchantment> RARE = TagKey.create(Registries.ENCHANTMENT, Penchant.id("rare"));
     public static final TagKey<Enchantment> UNCOMMON = TagKey.create(Registries.ENCHANTMENT, Penchant.id("uncommon"));
@@ -21,6 +23,10 @@ public final class PenchantEnchantmentTags {
 
     public static boolean isNoLeveling(Enchantment enchantment) {
         return isIn(enchantment, NO_LEVELING);
+    }
+
+    public static boolean isAlwaysAvailable(Enchantment enchantment) {
+        return isIn(enchantment, ALWAYS_AVAILABLE);
     }
 
     public static boolean isDisabled(Enchantment enchantment) {

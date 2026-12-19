@@ -1,5 +1,8 @@
 package archives.tater.penchant.component;
 
+import archives.tater.penchant.compat.ProgressAction;
+import archives.tater.penchant.network.EnchantmentLevelUpPacket;
+import archives.tater.penchant.network.PenchantNetworking;
 import archives.tater.penchant.registry.PenchantEnchantmentTags;
 import archives.tater.penchant.registry.PenchantItemTags;
 import archives.tater.penchant.util.PenchantmentHelper;
@@ -9,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -132,12 +136,16 @@ public class EnchantmentProgress {
     }
 
     public static void addToProgress(ItemStack stack, int increase, @Nullable LivingEntity user) {
+        addToProgress(stack, increase, user, ProgressAction.current(user));
+    }
+
+    public static void addToProgress(ItemStack stack, int increase, @Nullable LivingEntity user, ProgressAction action) {
         Map<Enchantment, Integer> enchantments = getItemEnchantments(stack);
         if (enchantments.isEmpty()) return;
 
         Mutable mutable = getProgress(stack).toMutable();
         for (Enchantment enchantment : enchantments.keySet()) {
-            if (!PenchantEnchantmentTags.isNoLeveling(enchantment)) {
+            if (!PenchantEnchantmentTags.isNoLeveling(enchantment) && action.levels(enchantment)) {
                 mutable.addProgress(enchantment, increase);
             }
         }
@@ -162,7 +170,11 @@ public class EnchantmentProgress {
     }
 
     public static boolean updateEnchantments(Mutable progress, Map<Enchantment, Integer> enchantments, ItemStack stack) {
-        boolean changed = false;
+        return !leveledEnchantments(progress, enchantments, stack).isEmpty();
+    }
+
+    public static java.util.Set<Enchantment> leveledEnchantments(Mutable progress, Map<Enchantment, Integer> enchantments, ItemStack stack) {
+        java.util.Set<Enchantment> changed = new java.util.HashSet<>();
         for (Enchantment enchantment : enchantments.keySet().toArray(Enchantment[]::new)) {
             if (PenchantEnchantmentTags.isNoLeveling(enchantment)) continue;
 
@@ -181,20 +193,26 @@ public class EnchantmentProgress {
 
             if (level != enchantments.get(enchantment)) {
                 enchantments.put(enchantment, level);
-                changed = true;
+                changed.add(enchantment);
             }
         }
         return changed;
     }
 
     public static void updateEnchantmentsForStack(Mutable progress, Map<Enchantment, Integer> enchantments, ItemStack stack, @Nullable LivingEntity user) {
-        if (!updateEnchantments(progress, enchantments, stack)) return;
+        var changed = leveledEnchantments(progress, enchantments, stack);
+        if (changed.isEmpty()) return;
         setItemEnchantments(stack, enchantments);
 
         if (user == null) return;
         user.level().playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0F, user.getRandom().nextFloat() * 0.1F + 0.9F);
         if (user.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ParticleTypes.ENCHANT, user.getX(), user.getEyeY(), user.getZ(), 16, 0, 0, 0, 1.0);
+        }
+        if (user instanceof ServerPlayer serverPlayer) {
+            for (Enchantment enchantment : changed) {
+                PenchantNetworking.sendLevelUp(serverPlayer, new EnchantmentLevelUpPacket(stack.copy(), enchantment, enchantments.get(enchantment)));
+            }
         }
     }
 
