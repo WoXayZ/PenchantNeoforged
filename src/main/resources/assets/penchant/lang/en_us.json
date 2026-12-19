@@ -2,6 +2,8 @@
   "penchant.tooltip.progress": "%s/%s",
   "penchant.tooltip.progress.max": "MAX",
   "penchant.tooltip.progress.key": "[%s] See progress",
+  "screen.penchant.search": "Search",
+  "penchant.level_up": "%s leveled up to %s on %s",
   "penchant.tooltip.random_enchantment": "Random Enchantment",
   "key.category.penchant.penchant": "Penchant",
   "key.penchant.show_progress": "Show Enchantment Progress",

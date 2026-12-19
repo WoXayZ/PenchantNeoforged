@@ -69,7 +69,16 @@ public class PenchantmentHelper {
      * via {@code Math.max} with the stored field.
      */
     public static int getMaxLevel(Holder<Enchantment> enchantment) {
-        return getMaxLevel(enchantment.value());
+        return PenchantGameplayConfig.cap(enchantment, getMaxLevel(enchantment.value()));
+    }
+
+    /**
+     * Whether an enchanted book is allowed to carry this enchantment.
+     * Vanilla accepts every enchantment. A mod that refuses the book makes {@code supportsEnchantment} return false,
+     * which is how table-only enchantments are told apart from ones a player can shelve.
+     */
+    public static boolean canBeStoredOnBook(Holder<Enchantment> enchantment) {
+        return new ItemStack(Items.ENCHANTED_BOOK).supportsEnchantment(enchantment);
     }
 
     public static int getMaxLevel(Enchantment enchantment) {
@@ -210,7 +219,7 @@ public class PenchantmentHelper {
         if (state.hasProperty(ChiseledBookShelfBlock.SLOT_0_OCCUPIED))
             return (int) ChiseledBookShelfBlock.SLOT_OCCUPIED_PROPERTIES.stream().filter(state::getValue).count();
         if (state.hasProperty(LecternBlock.HAS_BOOK))
-            return state.getValue(LecternBlock.HAS_BOOK) ? 1 : 0;
+            return state.getValue(LecternBlock.HAS_BOOK) ? 4 : 3;
         return 3 * state.getEnchantPowerBonus(level, pos);
     }
 }

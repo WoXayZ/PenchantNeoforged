@@ -2,6 +2,8 @@
   "penchant.tooltip.progress": "%s/%s",
   "penchant.tooltip.progress.max": "MAX",
   "penchant.tooltip.progress.key": "[%s] Voir la progression",
+  "screen.penchant.search": "Rechercher",
+  "penchant.level_up": "%s est passé au niveau %s sur %s",
   "penchant.tooltip.random_enchantment": "Enchantement aléatoire",
   "key.category.penchant.penchant": "Penchant",
   "key.penchant.show_progress": "Afficher la progression des enchantements",

@@ -14,7 +14,6 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,6 +39,7 @@ import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
@@ -50,13 +50,8 @@ import static archives.tater.penchant.util.PenchantUtil.streamOrdered;
 import static net.minecraft.util.Mth.floor;
 
 public class PenchantmentMenu extends AbstractContainerMenu {
-    private final Container enchantSlots = new SimpleContainer(2) {
-        @Override
-        public void setChanged() {
-            super.setChanged();
-            slotsChanged(this);
-        }
-    };
+    private final Container enchantSlots;
+    private final boolean dropOnClose;
     private final DataSlot bookCount = addDataSlot(DataSlot.standalone());
     private final DataSlot hasDisenchanter = addDataSlot(DataSlot.standalone());
     private final ContainerLevelAccess access;
@@ -73,18 +68,35 @@ public class PenchantmentMenu extends AbstractContainerMenu {
     }
 
     public PenchantmentMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access) {
+        this(containerId, playerInventory, access, null, true);
+    }
+
+    /**
+     * @param enchantSlots the table inventory, or null for the usual menu that drops its items on close
+     * @param dropOnClose false when the slots belong to the block, as Easy Magic's table does.
+     *                    Those items stay in the table after the screen closes.
+     */
+    public PenchantmentMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access, Container enchantSlots, boolean dropOnClose) {
         super(PenchantMenus.PENCHANTMENT_MENU, containerId);
         player = playerInventory.player;
         registries = player.registryAccess();
         enchantments = registries.lookupOrThrow(Registries.ENCHANTMENT);
         this.access = access;
-        addSlot(new Slot(enchantSlots, 0, 15, 58) {
+        this.dropOnClose = dropOnClose;
+        this.enchantSlots = enchantSlots != null ? enchantSlots : new SimpleContainer(2) {
+            @Override
+            public void setChanged() {
+                super.setChanged();
+                slotsChanged(this);
+            }
+        };
+        addSlot(new Slot(this.enchantSlots, 0, 15, 63) {
             @Override
             public int getMaxStackSize() {
                 return 1;
             }
         });
-        addSlot(new Slot(enchantSlots, 1, 35, 58) {
+        addSlot(new Slot(this.enchantSlots, 1, 35, 63) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return isEnchantingIngredient(stack) || canDisenchant() && isDisenchantingIngredient(stack);
@@ -95,7 +107,7 @@ public class PenchantmentMenu extends AbstractContainerMenu {
                 return isDisenchantingIngredient(stack) ? 1 : super.getMaxStackSize(stack);
             }
         });
-        addStandardInventorySlots(playerInventory, 23, 90);
+        addStandardInventorySlots(playerInventory, 23, 95);
 
         access.execute((level, pos) -> {
             bookCount.set(getBookCount(level, pos));
@@ -104,12 +116,14 @@ public class PenchantmentMenu extends AbstractContainerMenu {
     }
 
     public void setUnlockedEnchantments(Set<Holder<Enchantment>> unlockedEnchantments) {
-        this.availableEnchantments = Stream.concat(
-                unlockedEnchantments.stream(),
-                enchantments
-                        .get(EnchantmentTags.IN_ENCHANTING_TABLE).stream()
-                        .flatMap(HolderSet::stream)
-        ).collect(Collectors.toSet());
+        var available = new HashSet<Holder<Enchantment>>();
+        available.addAll(unlockedEnchantments);
+        enchantments.get(EnchantmentTags.IN_ENCHANTING_TABLE).ifPresent(set -> set.forEach(available::add));
+        enchantments.listElements().forEach(enchantment -> {
+            if (enchantment.is(PenchantEnchantmentTags.ALWAYS_AVAILABLE) || !PenchantmentHelper.canBeStoredOnBook(enchantment))
+                available.add(enchantment);
+        });
+        this.availableEnchantments = Set.copyOf(available);
     }
 
     public boolean isAvailable(Holder<Enchantment> enchantment) {
@@ -342,11 +356,13 @@ public class PenchantmentMenu extends AbstractContainerMenu {
     @Override
     public void removed(Player player) {
         super.removed(player);
-        access.execute((level, blockPos) -> clearContainer(player, enchantSlots));
+        if (dropOnClose)
+            access.execute((level, blockPos) -> clearContainer(player, enchantSlots));
     }
 
     @Override
     public boolean stillValid(Player player) {
+        if (!dropOnClose) return enchantSlots.stillValid(player);
         return stillValid(access, player, Blocks.ENCHANTING_TABLE);
     }
 }
