@@ -2,6 +2,8 @@
   "penchant.tooltip.progress": "%s/%s",
   "penchant.tooltip.progress.max": "МАКС",
   "penchant.tooltip.progress.key": "[%s] Переглянути прогрес",
+  "screen.penchant.search": "Пошук",
+  "penchant.level_up": "%s підвищено до %s на %s",
   "penchant.tooltip.random_enchantment": "Випадкове зачарування",
   "key.category.penchant.penchant": "Penchant",
   "key.penchant.show_progress": "Показати прогрес зачарування",
