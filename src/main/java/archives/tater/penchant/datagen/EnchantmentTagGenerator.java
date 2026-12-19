@@ -27,6 +27,7 @@ public class EnchantmentTagGenerator extends PenchantTagsProvider<Enchantment> {
     protected void addTags(HolderLookup.Provider wrapperLookup) {
         builder(PenchantEnchantmentTags.DISABLED);
         builder(PenchantEnchantmentTags.NO_LEVELING);
+        builder(PenchantEnchantmentTags.ALWAYS_AVAILABLE);
         builder(PenchantEnchantmentTags.IGNORE_GUARANTEED_DROP);
 
         builder(PenchantEnchantmentTags.COMMON);

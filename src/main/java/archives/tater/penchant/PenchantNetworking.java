@@ -2,6 +2,7 @@ package archives.tater.penchant;
 
 import archives.tater.penchant.menu.PenchantmentMenu;
 import archives.tater.penchant.network.EnchantPayload;
+import archives.tater.penchant.network.EnchantmentLevelUpPayload;
 import archives.tater.penchant.network.UnlockedEnchantmentsPayload;
 
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -22,7 +23,12 @@ public final class PenchantNetworking {
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(VERSION);
         registrar.playToClient(UnlockedEnchantmentsPayload.TYPE, UnlockedEnchantmentsPayload.CODEC, PenchantNetworking::handleUnlocked);
+        registrar.playToClient(EnchantmentLevelUpPayload.TYPE, EnchantmentLevelUpPayload.CODEC, PenchantNetworking::handleLevelUp);
         registrar.playToServer(EnchantPayload.TYPE, EnchantPayload.CODEC, PenchantNetworking::handleEnchant);
+    }
+
+    private static void handleLevelUp(EnchantmentLevelUpPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> archives.tater.penchant.client.LevelUpNotifications.accept(payload));
     }
 
     private static void handleEnchant(EnchantPayload payload, IPayloadContext context) {
