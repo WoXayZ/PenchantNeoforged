@@ -16,6 +16,8 @@ public class PenchantEnchantmentTags {
     // behavior
     public static final TagKey<Enchantment> DISABLED = create("disabled");
     public static final TagKey<Enchantment> NO_LEVELING = create("no_leveling");
+    /** Offered by the table even when no bookshelf holds a matching book. */
+    public static final TagKey<Enchantment> ALWAYS_AVAILABLE = create("always_available");
     public static final TagKey<Enchantment> ON_RANDOM_LOOT_BOOKS = create("on_random_loot_books");
     public static final TagKey<Enchantment> IGNORE_GUARANTEED_DROP = create("ignore_guaranteed_drop");
 

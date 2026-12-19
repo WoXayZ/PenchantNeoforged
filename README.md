@@ -9,8 +9,8 @@ original Fabric mod (**0.5.4** where supported on this Minecraft version) while 
 | | |
 |---|---|
 | **Mod ID** | `penchant` |
-| **Port version** | **1.9-fix2** |
-| **Mod version** | 1.21.8-1.9-fix2 |
+| **Port version** | **1.10** |
+| **Mod version** | 1.21.8-1.10 |
 | **Minecraft** | 1.21.8 |
 | **NeoForge** | 21.8.54 |
 | **Java** | 21 |

@@ -10,12 +10,9 @@ import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 import org.apache.commons.lang3.mutable.MutableFloat;
-
-import java.util.Optional;
 
 public record UnbreakableEffect(MinMaxBounds.Ints level, ItemPredicate item) {
 
@@ -50,8 +47,8 @@ public record UnbreakableEffect(MinMaxBounds.Ints level, ItemPredicate item) {
         return (float) (level - 1) / (maxLevel - 1);
     }
 
-    public static void applyDurabilityIgnore(Enchantment enchantment, int level, RandomSource random, MutableFloat damage) {
-        float chance = ignoreChance(level, PenchantmentHelper.getMaxLevel(enchantment));
+    public static void applyDurabilityIgnore(int maxLevel, int level, RandomSource random, MutableFloat damage) {
+        float chance = ignoreChance(level, maxLevel);
         if (chance <= 0) return;
         float value = damage.floatValue();
         int skipped = 0;
