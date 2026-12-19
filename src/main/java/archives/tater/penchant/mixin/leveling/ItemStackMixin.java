@@ -35,8 +35,11 @@ public abstract class ItemStackMixin {
             method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V"
     )
 	private void updateProgress(int amount, ServerLevel level, @Nullable LivingEntity player, Consumer<Item> onBreak, CallbackInfo ci) {
-        if (player instanceof ServerPlayer)
+        if (player instanceof ServerPlayer serverPlayer) {
+            archives.tater.penchant.compat.SkippedDurabilityProgress.markProgressed((ItemStack) (Object) this);
+            markShotIfUsing(serverPlayer);
             EnchantmentProgress.onDurabilityDamage((ItemStack) (Object) this, amount, player);
+        }
 	}
 
     @Inject(
@@ -44,8 +47,24 @@ public abstract class ItemStackMixin {
             method = "hurtWithoutBreaking"
     )
     private void updateProgress(int amount, Player player, CallbackInfo ci) {
-        if (player instanceof ServerPlayer)
+        if (player instanceof ServerPlayer serverPlayer) {
+            archives.tater.penchant.compat.SkippedDurabilityProgress.markProgressed((ItemStack) (Object) this);
+            markShotIfUsing(serverPlayer);
             EnchantmentProgress.onDurabilityDamage((ItemStack) (Object) this, amount, player);
+        }
+    }
+
+    /** Muskets spend durability while still drawn, before {@code releaseUsingItem}. */
+    private void markShotIfUsing(ServerPlayer player) {
+        var stack = (ItemStack) (Object) this;
+        if (!player.isUsingItem() || player.getUseItem() != stack) return;
+        if (stack.getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem
+                || stack.getUseAnimation().name().equals("BOW")
+                || stack.getUseAnimation().name().equals("CROSSBOW")
+                || stack.getUseAnimation().name().equals("SPEAR")
+                || stack.getItem().getClass().getName().contains("Gun")
+                || stack.getItem().getClass().getName().contains("Musket"))
+            archives.tater.penchant.compat.ProgressAction.mark(player, archives.tater.penchant.compat.ProgressAction.RANGED);
     }
 
     @ModifyVariable(

@@ -44,58 +44,57 @@ public final class PenchantDataGenerator {
 
     public static void gatherData(GatherDataEvent event) {
         DataGenerator generator = event.getGenerator();
-        CompletableFuture<HolderLookup.Provider> world = event.getWorldLookupProvider();
-        CompletableFuture<HolderLookup.Provider> reloadable = event.getReloadableLookupProvider();
+        CompletableFuture<HolderLookup.Provider> registries = event.registries();
 
         // Main mod data pack.
         var main = generator.getVanillaPack(true);
-        main.addProvider(output -> new FlagTagGenerator(output, world));
-        main.addProvider(output -> new EnchantmentTagGenerator(output, world));
-        main.addProvider(output -> new BlockTagGenerator(output, world));
-        main.addProvider(output -> new ItemTagGenerator(output, world));
-        main.addProvider(output -> new EntityTagGenerator(output, world));
+        main.addProvider(output -> new FlagTagGenerator(output, registries));
+        main.addProvider(output -> new EnchantmentTagGenerator(output, registries));
+        main.addProvider(output -> new BlockTagGenerator(output, registries));
+        main.addProvider(output -> new ItemTagGenerator(output, registries));
+        main.addProvider(output -> new EntityTagGenerator(output, registries));
 
         // durability_rework
         var durability = builtinPack(generator, PenchantModules.DURABILITY_REWORK);
-        durability.addProvider(output -> DatapackBuiltinEntriesProvider.forWorldLayer(output, "penchant_durability", world,
+        durability.addProvider(output -> DatapackBuiltinEntriesProvider.forWorldLayer(output, "penchant_durability", registries,
                 new RegistrySetBuilder().add(Registries.ENCHANTMENT, PenchantDatapackEntries::bootstrapDurabilityEnchantments),
                 VANILLA_OVERRIDE_IDS));
-        durability.addProvider(output -> new DurabilityEnchantmentTagGenerator(output, world));
+        durability.addProvider(output -> new DurabilityEnchantmentTagGenerator(output, registries));
 
         // bookshelf_placement
         var bookshelf = builtinPack(generator, PenchantModules.BOOKSHELF_PLACEMENT);
-        bookshelf.addProvider(output -> new FlagTagGenerator(output, world, PenchantFlag.LENIENT_BOOKSHELF_PLACEMENT));
-        bookshelf.addProvider(output -> new BookshelfBlockTagGenerator(output, world));
+        bookshelf.addProvider(output -> new FlagTagGenerator(output, registries, PenchantFlag.LENIENT_BOOKSHELF_PLACEMENT));
+        bookshelf.addProvider(output -> new BookshelfBlockTagGenerator(output, registries));
 
         // no_anvil_books
         var anvil = builtinPack(generator, PenchantModules.NO_ANVIL_BOOKS);
-        anvil.addProvider(output -> new FlagTagGenerator(output, world, PenchantFlag.NO_ANVIL_BOOKS));
+        anvil.addProvider(output -> new FlagTagGenerator(output, registries, PenchantFlag.NO_ANVIL_BOOKS));
 
         // table_rework
         var table = builtinPack(generator, PenchantModules.TABLE_REWORK);
-        table.addProvider(output -> new FlagTagGenerator(output, world, PenchantFlag.REWORKED_TABLE_MENU));
-        table.addProvider(output -> DatapackBuiltinEntriesProvider.forReloadableLayer(output, "penchant_table", world, reloadable,
+        table.addProvider(output -> new FlagTagGenerator(output, registries, PenchantFlag.REWORKED_TABLE_MENU));
+        table.addProvider(output -> DatapackBuiltinEntriesProvider.forReloadableLayer(output, "penchant_table", registries, registries,
                 new RegistrySetBuilder().add(Registries.ADVANCEMENT, new AdvancementProvider(List.of(TableAdvancementGenerator::new))),
                 Set.of(Penchant.MOD_ID)));
 
         // loot_rework
         var loot = builtinPack(generator, PenchantModules.LOOT_REWORK);
-        loot.addProvider(output -> new FlagTagGenerator(output, world, PenchantFlag.ZOMBIE_SPAWN_PICKAXE, PenchantFlag.REPLACE_BOOK_LOOT_TAG));
-        loot.addProvider(output -> DatapackBuiltinEntriesProvider.forWorldLayer(output, "penchant_loot", world,
+        loot.addProvider(output -> new FlagTagGenerator(output, registries, PenchantFlag.ZOMBIE_SPAWN_PICKAXE, PenchantFlag.REPLACE_BOOK_LOOT_TAG));
+        loot.addProvider(output -> DatapackBuiltinEntriesProvider.forWorldLayer(output, "penchant_loot", registries,
                 new RegistrySetBuilder()
                         .add(LootModification.KEY, PenchantDatapackEntries::bootstrapLootModifications)
                         .add(Registries.ENCHANTMENT_PROVIDER, PenchantDatapackEntries::bootstrapLootEnchantmentProviders),
                 VANILLA_OVERRIDE_IDS));
-        loot.addProvider(output -> new LootEnchantmentTagGenerator(output, world));
-        loot.addProvider(output -> DatapackBuiltinEntriesProvider.forReloadableLayer(output, "penchant_loot_advancements", world, reloadable,
+        loot.addProvider(output -> new LootEnchantmentTagGenerator(output, registries));
+        loot.addProvider(output -> DatapackBuiltinEntriesProvider.forReloadableLayer(output, "penchant_loot_advancements", registries, registries,
                 new RegistrySetBuilder().add(Registries.ADVANCEMENT, new AdvancementProvider(List.of(LootAdvancementGenerator::new))),
                 Set.of(Penchant.MOD_ID)));
 
         // guaranteed_drops
         var drops = builtinPack(generator, PenchantModules.GUARANTEED_DROPS);
-        drops.addProvider(output -> new FlagTagGenerator(output, world,
+        drops.addProvider(output -> new FlagTagGenerator(output, registries,
                 PenchantFlag.GUARANTEED_ENCHANTED_DROP, PenchantFlag.GUARANTEED_TRIDENT_DROP));
-        drops.addProvider(output -> new DropEnchantmentTagGenerator(output, world));
+        drops.addProvider(output -> new DropEnchantmentTagGenerator(output, registries));
 
         // randomized_librarians
         builtinPack(generator, PenchantModules.RANDOMIZED_LIBRARIANS);

@@ -3,6 +3,8 @@
   "penchant.tooltip.progress.max": "МАКС",
   "penchant.tooltip.progress.key": "[%s] Просмотреть прогресс",
   "penchant.tooltip.random_enchantment": "Случайное зачарование",
+  "screen.penchant.search": "Поиск",
+  "penchant.level_up": "%s повышено до %s на %s",
   "key.category.penchant.penchant": "Penchant",
   "key.penchant.show_progress": "Показать прогресс зачарования",
   "container.penchant.enchant.slot.enchant": "Добавьте снаряжение, чтобы зачаровать",

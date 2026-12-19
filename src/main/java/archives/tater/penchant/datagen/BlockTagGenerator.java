@@ -1,6 +1,5 @@
 package archives.tater.penchant.datagen;
 
-import archives.tater.penchant.Penchant;
 import archives.tater.penchant.registry.PenchantBlockTags;
 
 import net.minecraft.references.BlockItemIds;
@@ -13,7 +12,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class BlockTagGenerator extends BlockTagsProvider {
     public BlockTagGenerator(PackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
-        super(output, registriesFuture, Penchant.MOD_ID);
+        super(output, registriesFuture);
     }
 
     @Override

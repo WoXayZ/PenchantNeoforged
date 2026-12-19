@@ -1,21 +1,26 @@
 package archives.tater.penchant;
 
+import archives.tater.penchant.client.BookshelfEnchantTooltip;
 import archives.tater.penchant.client.FontUtils;
 import archives.tater.penchant.client.KeyMappingExt;
+import archives.tater.penchant.client.LevelUpNotifications;
 import archives.tater.penchant.client.PenchantClientConfig;
 import archives.tater.penchant.client.gui.screen.PenchantmentScreen;
+import archives.tater.penchant.menu.PenchantmentMenu;
 import archives.tater.penchant.component.EnchantmentProgress;
 import archives.tater.penchant.enchantment.UnbreakableEffect;
 import archives.tater.penchant.registry.PenchantComponents;
 import archives.tater.penchant.registry.PenchantItemTags;
-import archives.tater.penchant.registry.PenchantMenus;
 import archives.tater.penchant.util.PenchantmentHelper;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.InputConstants.Type;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -30,14 +35,14 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.registries.ModifyClientRegistriesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import static archives.tater.penchant.util.PenchantUtil.containsIgnoreStyle;
 import static net.minecraft.util.Util.makeDescriptionId;
-import static net.minecraft.util.Mth.clamp;
 
 @Mod(value = Penchant.MOD_ID, dist = Dist.CLIENT)
 public class PenchantClient {
@@ -68,13 +73,16 @@ public class PenchantClient {
     public PenchantClient(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, PenchantClientConfig.SPEC);
 
-        modBus.addListener(this::onRegisterMenuScreens);
+        modBus.addListener(this::onModifyClientRegistries);
         modBus.addListener(this::onRegisterKeyMappings);
 
         NeoForge.EVENT_BUS.addListener(this::onLoggingIn);
+        NeoForge.EVENT_BUS.addListener(this::onLoggingOut);
+        NeoForge.EVENT_BUS.addListener(this::onClientTick);
         // Runs last so the bars are placed against the finished tooltip, after mods such as Enchiridion
         // have restyled or reordered the enchantment lines.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, PenchantClient::onItemTooltip);
+        NeoForge.EVENT_BUS.addListener(BookshelfEnchantTooltip::render);
     }
 
     private static void onItemTooltip(ItemTooltipEvent event) {
@@ -113,8 +121,9 @@ public class PenchantClient {
         tooltip.add(Math.min(1, tooltip.size()), label.copy().withStyle(ChatFormatting.BLUE));
     }
 
-    private void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
-        event.register(PenchantMenus.PENCHANTMENT_MENU, PenchantmentScreen::new);
+    private void onModifyClientRegistries(ModifyClientRegistriesEvent event) {
+        MenuScreens.ScreenConstructor<PenchantmentMenu, PenchantmentScreen> constructor = PenchantmentScreen::new;
+        Registry.register(event.getRegistry(ClientRegistries.MENU_SCREEN), Penchant.id("penchantment"), constructor);
     }
 
     private void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
@@ -124,6 +133,15 @@ public class PenchantClient {
 
     private void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
         PenchantmentDefinition.buildCache(event.getPlayer().registryAccess());
+        LevelUpNotifications.clear();
+    }
+
+    private void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        LevelUpNotifications.clear();
+    }
+
+    private void onClientTick(ClientTickEvent.Post event) {
+        LevelUpNotifications.tick();
     }
 
     public static boolean shouldShowProgress() {
@@ -152,7 +170,7 @@ public class PenchantClient {
                     .withStyle(ChatFormatting.LIGHT_PURPLE);
 
         var maxProgress = EnchantmentProgress.getMaxProgress(enchantment, level, components);
-        var storedProgress = clamp(progress.getProgress(enchantment), 0, Math.max(maxProgress, 0));
+        var storedProgress = Math.clamp(progress.getProgress(enchantment), 0, Math.max(maxProgress, 0));
         int filled = maxProgress <= 0 ? 0 : (int) ((long) getBarWidth() * storedProgress / maxProgress);
 
         return Component.literal("  ")

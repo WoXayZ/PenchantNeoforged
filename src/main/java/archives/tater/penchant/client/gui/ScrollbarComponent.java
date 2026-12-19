@@ -1,14 +1,13 @@
 package archives.tater.penchant.client.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 import static archives.tater.penchant.client.gui.PenchantGuiUtil.containsPoint;
 import static java.lang.Math.max;
 import static java.lang.Math.round;
-import static net.minecraft.util.Mth.clamp;
 
 public class ScrollbarComponent {
     private final Identifier texture;
@@ -50,7 +49,7 @@ public class ScrollbarComponent {
         this.regionX = regionX;
         this.regionY = regionY;
         this.maxStep = max(stepCount - 1, 0);
-        position = clamp(position, 0, maxStep);
+        position = Math.clamp(position, 0, maxStep);
     }
 
     public boolean canScroll() {
@@ -58,7 +57,7 @@ public class ScrollbarComponent {
     }
 
     private int getScrollerYOffset() {
-        return canScroll() ? clamp(maxScrollerYOffset * position / maxStep, 0, maxScrollerYOffset) : 0;
+        return canScroll() ? Math.clamp(maxScrollerYOffset * position / maxStep, 0, maxScrollerYOffset) : 0;
     }
 
     private void setPositionForOffset(int yOffset) {
@@ -76,7 +75,7 @@ public class ScrollbarComponent {
     public void render(GuiGraphicsExtractor guiGraphics) {
         if (!canScroll()) return;
         guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 texture,
                 width,
                 scrollerHeight,
@@ -123,7 +122,7 @@ public class ScrollbarComponent {
     }
 
     public void setPosition(int position) {
-        position = clamp(position, 0, maxStep);
+        position = Math.clamp(position, 0, maxStep);
         if (position == this.position) return;
         this.position = position;
         onScrolled.run();

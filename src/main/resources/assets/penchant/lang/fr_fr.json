@@ -3,6 +3,8 @@
   "penchant.tooltip.progress.max": "MAX",
   "penchant.tooltip.progress.key": "[%s] Voir la progression",
   "penchant.tooltip.random_enchantment": "Enchantement aléatoire",
+  "screen.penchant.search": "Rechercher",
+  "penchant.level_up": "%s est passé au niveau %s sur %s",
   "key.category.penchant.penchant": "Penchant",
   "key.penchant.show_progress": "Afficher la progression des enchantements",
   "container.penchant.enchant.slot.enchant": "Ajoutez un équipement pour modifier les enchantements",

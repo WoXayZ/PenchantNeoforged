@@ -1,7 +1,5 @@
 package archives.tater.penchant.datagen;
 
-import archives.tater.penchant.Penchant;
-
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.data.PackOutput;
@@ -18,7 +16,7 @@ import java.util.concurrent.CompletableFuture;
  */
 public abstract class PenchantTagsProvider<T> extends TagsProvider<T> {
     protected PenchantTagsProvider(PackOutput output, ResourceKey<? extends Registry<T>> registryKey, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, registryKey, lookupProvider, Penchant.MOD_ID);
+        super(output, registryKey, lookupProvider);
     }
 
     protected TagAppender<T> builder(TagKey<T> tag) {

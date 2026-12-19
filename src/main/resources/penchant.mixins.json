@@ -4,6 +4,8 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "anvil.AnvilMenuMixin",
+    "bookshelf.ChiseledBookShelfBlockEntityMixin",
+    "bookshelf.ChiseledBookShelfBlockMixin",
     "bookshelf.EnchantingTableBlockMixin",
     "compat.modestmagic.AltarBlockEntityMixin",
     "compat.modestmagic.TabletSmithingRecipeMixin",
@@ -27,6 +29,7 @@
     "leveling.ItemDisplayBuilderMixin",
     "leveling.EnchantmentMixin",
     "leveling.ItemStackMixin",
+    "leveling.LivingEntityReleaseMixin",
     "leveling.ServerPlayerGameModeMixin",
     "leveling.EnchantmentDefinitionAccessor",
     "loot.LootPoolAccessor",

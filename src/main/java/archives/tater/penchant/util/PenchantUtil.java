@@ -5,6 +5,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Unit;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -30,7 +31,7 @@ public class PenchantUtil {
             if (!contents.isEmpty())
                 result.add(contents);
             return Optional.empty();
-        }, Style.EMPTY);
+        }, Unit.INSTANCE, Style.EMPTY);
         return result;
     }
 

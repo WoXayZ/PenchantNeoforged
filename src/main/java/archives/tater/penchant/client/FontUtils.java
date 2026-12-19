@@ -7,8 +7,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
-
 public class FontUtils {
 
     private FontUtils() {}
@@ -22,7 +20,7 @@ public class FontUtils {
     public static final Component THIN_SPACE_TEXT = Component.literal(THIN_SPACE).withStyle(style -> style.withFont(FONT));
 
     public static MutableComponent getBar(int width, int progress) {
-        int filled = Mth.clamp(progress, 0, width);
+        int filled = Math.clamp(progress, 0, width);
         return Component.literal(BAR_SEGMENT.repeat(filled))
                 .append(Component.literal(BAR_SEGMENT.repeat(width - filled))
                         .withStyle(ChatFormatting.DARK_GRAY))
