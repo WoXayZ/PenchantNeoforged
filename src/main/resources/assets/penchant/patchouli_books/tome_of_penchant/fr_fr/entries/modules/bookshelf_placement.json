@@ -6,7 +6,7 @@
     "pages": [
         {
             "type": "patchouli:text",
-            "text": "Avec la $(l:penchant:modules/table_rework)table retravaillée$(/l), les étagères ciselées et les lutrins comptent dans la puissance selon le nombre de livres qu'ils contiennent.$(br2)$(#7A2FBF)3 livres = 1 étagère classique.$()$(br2)Les blocs de mods qui déclarent une puissance d'enchantement comptent pour $(#7A2FBF)3 × cette puissance$() en livres."
+            "text": "Avec la $(l:penchant:modules/table_rework)table retravaillée$(/l), les étagères ciselées comptent dans la puissance selon le nombre de livres qu'elles contiennent. Un lutrin compte pour 3 livres, ou 4 s'il en porte un, car sa recette demande une étagère.$(br2)$(#7A2FBF)3 livres = 1 étagère classique.$()$(br2)Les blocs de mods qui déclarent une puissance d'enchantement comptent pour $(#7A2FBF)3 × cette puissance$() en livres."
         },
         {
             "type": "patchouli:text",
