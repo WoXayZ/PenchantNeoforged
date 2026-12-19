@@ -4,6 +4,7 @@ import archives.tater.penchant.Penchant;
 import archives.tater.penchant.client.FontUtils;
 import archives.tater.penchant.client.gui.ScrollbarComponent;
 import archives.tater.penchant.client.gui.widget.EnchantmentSlotWidget;
+import archives.tater.penchant.client.gui.widget.SearchBox;
 import archives.tater.penchant.menu.PenchantmentMenu;
 import archives.tater.penchant.util.PenchantmentHelper;
 
@@ -11,6 +12,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.book.BookModel;
@@ -29,6 +32,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.Locale;
 
 import static java.util.Objects.requireNonNull;
 import static net.minecraft.util.Mth.clamp;
@@ -53,6 +57,11 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
     private static final Component INGREDIENT_SLOT_TOOLTIP = Component.translatable("container.penchant.enchant.slot.ingredient");
     private static final Component INGREDIENT_SLOT_DISENCHANT_TOOLTIP = Component.translatable("container.penchant.enchant.slot.ingredient.disenchant");
     private static final int TOOLTIP_WIDTH = 115;
+    private static final int SEARCH_X = 60;
+    private static final int SEARCH_Y = 7;
+    private static final int SEARCH_WIDTH = EnchantmentSlotWidget.WIDTH + 1 + 6;
+    private static final int SEARCH_HEIGHT = 12;
+    private static final int LIST_Y = 19;
 
     private final ScrollbarComponent scrollbar = new ScrollbarComponent(
             SCROLLLER_TEXTURE,
@@ -70,6 +79,9 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
 
     private final RandomSource random = RandomSource.create();
     private @Nullable BookModel bookModel;
+    private @Nullable SearchBox searchBox;
+    private String query = "";
+    private boolean rebuildingSearch;
 
     public float flip;
     public float oFlip;
@@ -80,7 +92,7 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
     private ItemStack last = ItemStack.EMPTY;
 
     public PenchantmentScreen(PenchantmentMenu menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title, 206, 172);
+        super(menu, playerInventory, title, 206, 177);
         inventoryLabelX = 23;
         inventoryLabelY = imageHeight - 94;
         menu.setSlotChangeListener(this::rebuildWidgets);
@@ -91,13 +103,14 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
     protected void init() {
         super.init();
         bookModel = new BookModel(minecraft.getEntityModels().bakeLayer(ModelLayers.BOOK));
-        var displayedEnchantments = menu.getDisplayedEnchantments();
+        addSearchBox();
+        var displayedEnchantments = visibleEnchantments();
         var stack = menu.getEnchantingStack();
         scrollbar.update(
                 leftPos + 192,
-                topPos + 14,
+                topPos + LIST_Y,
                 leftPos + 60,
-                topPos + 14,
+                topPos + LIST_Y,
                 displayedEnchantments.size() - 4
         );
 
@@ -112,7 +125,7 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
             if (disenchanting)
                 addRenderableWidget(new EnchantmentSlotWidget(
                         leftPos + 60,
-                        topPos + 14 + i * EnchantmentSlotWidget.HEIGHT,
+                        topPos + LIST_Y + i * EnchantmentSlotWidget.HEIGHT,
                         enchantment,
                         getIncompatible(menu.getIngredientStack(), enchantment, registries),
                         !PenchantmentHelper.hasEnchantment(menu.getIngredientStack(), enchantment),
@@ -121,7 +134,7 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
             else
                 addRenderableWidget(new EnchantmentSlotWidget(
                         leftPos + 60,
-                        topPos + 14 + i * EnchantmentSlotWidget.HEIGHT,
+                        topPos + LIST_Y + i * EnchantmentSlotWidget.HEIGHT,
                         enchantment,
                         getIncompatible(stack, enchantment, registries),
                         PenchantmentHelper.canEnchant(stack, enchantment, registries),
@@ -132,6 +145,72 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
                         creative || menu.isAvailable(enchantment)
                 ));
         }
+    }
+
+    private void addSearchBox() {
+        if (searchBox == null) {
+            searchBox = new SearchBox(font, leftPos + SEARCH_X, topPos + SEARCH_Y, SEARCH_WIDTH, SEARCH_HEIGHT, Component.translatable("screen.penchant.search"));
+            searchBox.setValue(query);
+            searchBox.setResponder(this::onSearch);
+        } else {
+            searchBox.setX(leftPos + SEARCH_X);
+            searchBox.setY(topPos + SEARCH_Y);
+        }
+        addRenderableWidget(searchBox);
+    }
+
+    private void onSearch(String text) {
+        if (rebuildingSearch || text.equals(query)) return;
+        query = text;
+        int cursor = searchBox.getCursorPosition();
+        boolean focused = searchBox.isFocused();
+        rebuildingSearch = true;
+        try {
+            if (scrollbar.getPosition() != 0) scrollbar.setPosition(0);
+            else rebuildWidgets();
+        } finally {
+            rebuildingSearch = false;
+        }
+        if (searchBox != null && focused) {
+            setFocused(searchBox);
+            searchBox.setCursorPosition(Math.min(cursor, searchBox.getValue().length()));
+        }
+    }
+
+    private List<Holder<Enchantment>> visibleEnchantments() {
+        var displayed = menu.getDisplayedEnchantments();
+        var needle = query.trim().toLowerCase(Locale.ROOT);
+        if (needle.isEmpty()) return displayed;
+        return displayed.stream().filter(enchantment -> matches(enchantment, needle)).toList();
+    }
+
+    private static boolean matches(Holder<Enchantment> enchantment, String needle) {
+        if (enchantment.value().description().getString().toLowerCase(Locale.ROOT).contains(needle)) return true;
+        return enchantment.unwrapKey().map(key -> key.identifier().toString().contains(needle)).orElse(false);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (searchBox != null && searchBox.isFocused()) {
+            if (event.isEscape()) {
+                if (!searchBox.getValue().isEmpty()) {
+                    searchBox.setValue("");
+                    return true;
+                }
+                searchBox.setFocused(false);
+            } else {
+                searchBox.keyPressed(event);
+                return true;
+            }
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public boolean charTyped(CharacterEvent event) {
+        if (searchBox != null && (searchBox.isFocused() || getFocused() == searchBox))
+            return searchBox.charTyped(event);
+        return super.charTyped(event);
     }
 
     private List<Holder<Enchantment>> getIncompatible(ItemStack stack, Holder<Enchantment> enchantment, HolderLookup.Provider registries) {
@@ -154,7 +233,22 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
     }
 
     @Override
+    protected void rebuildWidgets() {
+        boolean focused = searchBox != null && searchBox.isFocused();
+        int cursor = searchBox == null ? 0 : searchBox.getCursorPosition();
+        super.rebuildWidgets();
+        if (searchBox != null && focused) {
+            setFocused(searchBox);
+            searchBox.setCursorPosition(Math.min(cursor, searchBox.getValue().length()));
+        }
+    }
+
+    @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        if (searchBox != null && searchBox.mouseClicked(event, isDoubleClick)) {
+            setFocused(searchBox);
+            return true;
+        }
         return scrollbar.mouseClicked(event) || super.mouseClicked(event, isDoubleClick);
     }
 
@@ -191,7 +285,7 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
                 .append(Component.object(GRINDSTONE_ICON_TEXTURE))
                 .append(FontUtils.THIN_SPACE_TEXT)
                 .append(menu.hasDisenchanter() ? "✔" : "❌");
-        graphics.text(font, infoText, leftPos + 32 - font.width(infoText) / 2, topPos + 18, 0xFF606060, false);
+        graphics.text(font, infoText, leftPos + 32 - font.width(infoText) / 2, topPos + 23, 0xFF606060, false);
 
         secondSlotBackground.extractRenderState(menu, graphics, a, leftPos, topPos);
 
@@ -203,7 +297,7 @@ public class PenchantmentScreen extends AbstractContainerScreen<PenchantmentMenu
         var open = lerp(partialTick, oOpen, this.open);
         var flip = lerp(partialTick, oFlip, this.flip);
         var x0 = x + 14;
-        var y0 = y + 25;
+        var y0 = y + 30;
         var x1 = x0 + 38;
         var y1 = y0 + 31;
         guiGraphics.book(requireNonNull(bookModel), BOOK_TEXTURE, 40.0F, open, flip, x0, y0, x1, y1);
