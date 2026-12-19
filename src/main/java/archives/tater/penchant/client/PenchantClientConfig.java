@@ -11,6 +11,7 @@ public final class PenchantClientConfig {
     public static final ModConfigSpec.BooleanValue ALWAYS_SHOW_TOOLTIP_PROGRESS;
     public static final ModConfigSpec.BooleanValue SHOW_TOOLTIP_KEY_HINT;
     public static final ModConfigSpec.IntValue BAR_WIDTH;
+    public static final ModConfigSpec.BooleanValue SHOW_LEVEL_UP_NOTIFICATION;
 
     static {
         var builder = new ModConfigSpec.Builder();
@@ -27,6 +28,10 @@ public final class PenchantClientConfig {
         BAR_WIDTH = builder
                 .comment("Width of enchantment progress bar")
                 .defineInRange("barWidth", 32, 4, 128);
+
+        SHOW_LEVEL_UP_NOTIFICATION = builder
+                .comment("If notification should be shown when an enchantment levels up")
+                .define("showLevelUpNotification", true);
 
         SPEC = builder.build();
     }
