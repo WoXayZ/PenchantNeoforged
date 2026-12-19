@@ -1,7 +1,9 @@
 package archives.tater.penchant;
 
+import archives.tater.penchant.client.BookshelfEnchantTooltip;
 import archives.tater.penchant.client.FontUtils;
 import archives.tater.penchant.client.KeyMappingExt;
+import archives.tater.penchant.client.LevelUpNotifications;
 import archives.tater.penchant.client.PenchantClientConfig;
 import archives.tater.penchant.client.gui.screen.PenchantmentScreen;
 import archives.tater.penchant.component.EnchantmentProgress;
@@ -28,6 +30,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -61,9 +64,12 @@ public class PenchantClient {
         modBus.addListener(this::onRegisterKeyMappings);
 
         NeoForge.EVENT_BUS.addListener(this::onLoggingIn);
+        NeoForge.EVENT_BUS.addListener(this::onLoggingOut);
+        NeoForge.EVENT_BUS.addListener(this::onClientTick);
         // Runs last so the bars are placed against the finished tooltip, after mods such as Enchiridion
         // have restyled or reordered the enchantment lines.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, PenchantClient::onItemTooltip);
+        NeoForge.EVENT_BUS.addListener(BookshelfEnchantTooltip::render);
     }
 
     private static void onItemTooltip(ItemTooltipEvent event) {
@@ -111,6 +117,15 @@ public class PenchantClient {
 
     private void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
         PenchantmentDefinition.buildCache(event.getPlayer().registryAccess());
+        LevelUpNotifications.clear();
+    }
+
+    private void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        LevelUpNotifications.clear();
+    }
+
+    private void onClientTick(ClientTickEvent.Post event) {
+        LevelUpNotifications.tick();
     }
 
     public static boolean shouldShowProgress() {

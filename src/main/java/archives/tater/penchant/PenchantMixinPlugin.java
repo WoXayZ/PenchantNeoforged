@@ -33,6 +33,7 @@ public class PenchantMixinPlugin implements IMixinConfigPlugin {
             case "modestmagic" -> modestMagicInstalled();
             case "create" -> modInstalled("createenchantablemachinery");
             case "mekanismenchantables" -> modInstalled("mekanismenchantables");
+            case "melded" -> modInstalled("melded");
             default -> true;
         };
     }
